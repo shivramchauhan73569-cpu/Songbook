@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Songbook - अपनी धुन, अपने शब्द</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0f1117;
+      color: #f3f4f6;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header {
+      background: #181b24;
+      border: 1px solid #2a2f3d;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      color: #ffffff;
+    }
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+    .card {
+      background: #181b24;
+      border: 1px solid #2a2f3d;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #e5e7eb;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      background: #0f1117;
+      color: #ffffff;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 15px;
+    }
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-save { background: #10b981; color: #05261c; }
+    .btn-copy { background: #2563eb; color: #ffffff; }
+    .btn-clear { background: #374151; color: #f9fafb; }
+    .status {
+      font-size: 13px;
+      color: #34d399;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+    .preview {
+      background: #181b24;
+      border: 1px solid #2a2f3d;
+      border-radius: 12px;
+      padding: 16px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>🎵 Songbook</h1>
+      <p>अपनी धुन, अपने शब्द — मुखड़ा और अंतरा लिखें (ब्राउज़र में सेव होता है)</p>
+    </div>
+
+    <div class="card">
+      <label for="title">गाने का नाम</label>
+      <input id="title" type="text" placeholder="जैसे: दिल की बात" />
+    </div>
+
+    <div class="card">
+      <label for="mukhda">मुखड़ा</label>
+      <textarea id="mukhda" placeholder="यहाँ अपना मुखड़ा लिखें..."></textarea>
+    </div>
+
+    <div class="card">
+      <label for="a1">अंतरा 1</label>
+      <textarea id="a1" placeholder="यहाँ अंतरा 1 लिखें..."></textarea>
+    </div>
+
+    <div class="card">
+      <label for="a2">अंतरा 2</label>
+      <textarea id="a2" placeholder="यहाँ अंतरा 2 लिखें..."></textarea>
+    </div>
+
+    <div class="card">
+      <label for="a3">अंतरा 3</label>
+      <textarea id="a3" placeholder="यहाँ अंतरा 3 लिखें..."></textarea>
+    </div>
+
+    <div class="card">
+      <label for="a4">अंतरा 4</label>
+      <textarea id="a4" placeholder="यहाँ अंतरा 4 लिखें..."></textarea>
+    </div>
+
+    <div class="card">
+      <label for="a5">अंतरा 5</label>
+      <textarea id="a5" placeholder="यहाँ अंतरा 5 लिखें..."></textarea>
+    </div>
+
+    <div class="btns">
+      <button class="btn-save" type="button" onclick="saveSong()">सेव करें</button>
+      <button class="btn-copy" type="button" onclick="copySong()">पूरा गाना कॉपी करें</button>
+      <button class="btn-clear" type="button" onclick="clearSong()">नया पेज</button>
+    </div>
+
+    <div id="status" class="status"></div>
+    <div id="preview" class="preview">यहाँ आपका लिखा हुआ गाना दिखेगा...</div>
+  </div>
+
+  <script>
+    const fields = ["title", "mukhda", "a1", "a2", "a3", "a4", "a5"];
+
+    function getSongText() {
+      const title = document.getElementById("title").value.trim() || "बिना नाम का गाना";
+      const mukhda = document.getElementById("mukhda").value.trim();
+      let text = `🎶 ${title}\n`;
+      if (mukhda) text += `\n[मुखड़ा]\n${mukhda}\n`;
+      for (let i = 1; i <= 5; i++) {
+        const val = document.getElementById(`a${i}`).value.trim();
+        if (val) text += `\n[अंतरा ${i}]\n${val}\n`;
+      }
+      return text.trim();
+    }
+
+    function updatePreview() {
+      const text = getSongText();
+      document.getElementById("preview").textContent = text || "यहाँ आपका लिखा हुआ गाना दिखेगा...";
+    }
+
+    function saveSong() {
+      const data = {};
+      fields.forEach(id => { data[id] = document.getElementById(id).value; });
+      localStorage.setItem("songbook_draft_v1", JSON.stringify(data));
+      updatePreview();
+      document.getElementById("status").textContent = "✓ गाना इस ब्राउज़र में सेव हो गया है।";
+    }
+
+    function copySong() {
+      updatePreview();
+      const text = getSongText();
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById("status").textContent = "✓ पूरा गाना कॉपी हो गया है।";
+      }).catch(() => {
+        document.getElementById("status").textContent = "प्रीव्यू बॉक्स से गाना चुनकर कॉपी करें।";
+      });
+    }
+
+    function clearSong() {
+      fields.forEach(id => { document.getElementById(id).value = ""; });
+      localStorage.removeItem("songbook_draft_v1");
+      updatePreview();
+      document.getElementById("status").textContent = "फ़ॉर्म साफ़ कर दिया गया है।";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = localStorage.getItem("songbook_draft_v1");
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          fields.forEach(id => {
+            if (data[id]) document.getElementById(id).value = data[id];
+          });
+        } catch (e) {}
+      }
+      updatePreview();
+      fields.forEach(id => {
+        document.getElementById(id).addEventListener("input", updatePreview);
+      });
+    });
+  </script>
+</body>
+</html>
